@@ -1,0 +1,21 @@
+{
+  "name": "reservas-citas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema Web de Reservas de Citas para consultorio medico",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server & npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "lint": "npm run lint -w client && npm run lint -w server",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  }
+}
