@@ -1,5 +1,6 @@
 const express = require('express');
 const { errorHandler } = require('./middlewares/errorHandler');
+const { seed } = require('./db/seed');
 
 const app = express();
 
@@ -11,6 +12,12 @@ app.get('/api/v1/health', (req, res) => {
 });
 
 app.use(errorHandler);
+
+try {
+  seed();
+} catch (err) {
+  console.error('Error al ejecutar el seed:', err.message);
+}
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
