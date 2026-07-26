@@ -1,0 +1,10 @@
+[package]
+name = "cargo-workspaces-init"
+version = "0.1.0"
+edition = "2021"
+description = "A CLI tool to scaffold a new Rust workspace with configurable members"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "cargo-workspaces-init"
+path = "src/main.rs"
