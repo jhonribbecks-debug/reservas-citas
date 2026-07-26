@@ -86,19 +86,19 @@
 
 ## Fase 4 — Panel de control y cierre (T-18 a T-21)
 
-- [ ] **T-18** **Panel de control** con los indicadores de RF-12: citas por estado,
+- [x] **T-18** **Panel de control** con los indicadores de RF-12: citas por estado,
       agenda del día, servicios más solicitados, pacientes frecuentes y distribución por
       profesional. Capa backend completa siguiendo Controller-Service-Repository.
 
-- [ ] **T-19** **Estados vacíos** en las cinco vistas con listado, diferenciando entre
+- [x] **T-19** **Estados vacíos** en las cinco vistas con listado, diferenciando entre
       ausencia de registros y filtros sin coincidencias. Manejo uniforme de errores de
       la API en la interfaz.
 
-- [ ] **T-20** **Responsividad**: adaptación a tableta y escritorio. Revisión de la
+- [x] **T-20** **Responsividad**: adaptación a tableta y escritorio. Revisión de la
       accesibilidad básica de los formularios y de la legibilidad del calendario en
       pantallas reducidas.
 
-- [ ] **T-21** **Documentación final**: `README.md` con descripción, stack, arquitectura,
+- [x] **T-21** **Documentación final**: `README.md` con descripción, stack, arquitectura,
       metodología SDD, instalación, ejecución, pruebas, funcionalidades y tabla de
       endpoints. Revisión de cobertura ≥ 70 % y actualización de este archivo.
 
@@ -106,18 +106,18 @@
 
 ## Criterios de cierre por fase
 
-| Fase | Condición de cierre |
-|---|---|
-| 1 | Suite de pruebas completa en verde, incluidos los ocho casos de solapamiento |
-| 2 | Los tres CRUD operativos verificados en navegador, no solo por reporte del agente |
-| 3 | Calendario navegable en las tres vistas; reprogramación validada contra el servidor |
-| 4 | Panel con datos reales, README completo y las 21 tareas marcadas |
+| Fase | Condición de cierre | Estado |
+|---|---|---|---|
+| 1 | Suite de pruebas completa en verde, incluidos los ocho casos de solapamiento | ✅ |
+| 2 | Los tres CRUD operativos verificados en navegador | ✅ |
+| 3 | Calendario navegable en las tres vistas; reprogramación validada contra el servidor | ✅ |
+| 4 | Panel con datos reales, README completo y las 21 tareas marcadas | ✅ |
 
 ## Registro de avance
 
 | Fase | Tareas | Estado |
 |---|---|---|
-| 1 — Fundamentos | T-01 a T-09 | T-04, T-05, T-06, T-07, T-08, T-09 completadas |
-| 2 — Administración | T-10 a T-13 | T-10, T-11, T-12, T-13 completadas |
-| 3 — Calendario | T-14 a T-17 | T-14, T-15, T-16, T-17 completadas |
-| 4 — Panel y cierre | T-18 a T-21 | Pendiente |
+| 1 — Fundamentos | T-01 a T-09 | ✅ Completada |
+| 2 — Administración | T-10 a T-13 | ✅ Completada |
+| 3 — Calendario | T-14 a T-17 | ✅ Completada |
+| 4 — Panel y cierre | T-18 a T-21 | ✅ Completada |

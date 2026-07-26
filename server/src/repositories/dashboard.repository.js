@@ -82,7 +82,7 @@ class DashboardRepository {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     return this.db.prepare(
-      `SELECT s.name AS service_name, COUNT(*) AS count
+      `SELECT s.name AS service_name, s.price, s.duration_minutes, COUNT(*) AS count, COUNT(*) * s.price AS total_revenue
       FROM appointments a
       JOIN services s ON a.service_id = s.id
       ${whereClause}
