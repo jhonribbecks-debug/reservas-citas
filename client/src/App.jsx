@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Sidebar from './components/Sidebar';
+import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
 import CalendarPage from './pages/CalendarPage';
 import Appointments from './pages/Appointments';
@@ -24,7 +25,7 @@ export default function App() {
     <div className="flex h-screen overflow-hidden">
       <Sidebar current={page} onNavigate={setPage} />
       <main className="flex-1 overflow-y-auto p-6">
-        <Page />
+        <ErrorBoundary><Page /></ErrorBoundary>
       </main>
     </div>
   );

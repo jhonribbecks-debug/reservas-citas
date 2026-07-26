@@ -68,13 +68,34 @@ function validateReferences(patientId, professionalId, serviceId) {
   return service;
 }
 
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+function formatSchedule(schedules) {
+  const byWeekday = {};
+  for (const s of schedules) {
+    if (!byWeekday[s.weekday]) byWeekday[s.weekday] = [];
+    byWeekday[s.weekday].push(s);
+  }
+  const parts = Object.keys(byWeekday).sort().map(w => {
+    const days = byWeekday[w].map(s => `${s.start_time}-${s.end_time}`).join(', ');
+    return `${DAY_NAMES[parseInt(w)]} ${days}`;
+  });
+  return parts.join('; ') || 'Sin horario configurado';
+}
+
 function validateScheduleAndConflict(professionalId, startAt, endAt, excludeId = null) {
+  let professionalName = 'Profesional';
+  try {
+    const professional = professionalRepository.getById(professionalId);
+    if (professional) professionalName = `${professional.first_name} ${professional.last_name}`;
+  } catch { /* fallback */ }
   const weekday = getWeekday(startAt);
   const schedules = scheduleRepository.getAllByProfessional(professionalId);
   const daySchedules = schedules.filter(s => s.weekday === weekday);
 
   if (daySchedules.length === 0 || !isWithinSchedule(daySchedules, startAt.split(' ')[1])) {
-    const error = new Error('La cita está fuera del horario de atención del profesional');
+    const scheduleStr = formatSchedule(schedules);
+    const error = new Error(`La cita está fuera del horario. ${professionalName} atiende ${scheduleStr}`);
     error.statusCode = 400;
     error.code = 'OUTSIDE_SCHEDULE';
     throw error;

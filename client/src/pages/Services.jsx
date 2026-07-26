@@ -23,15 +23,16 @@ export default function Services() {
 
   useEffect(() => { load(); }, [search]);
 
-  const openCreate = () => { setForm(emptyForm); setError(''); setModal('create'); };
-  const openEdit = (s) => { setForm({ ...s }); setError(''); setModal('edit'); };
+  const openCreate = () => { setForm({ ...emptyForm }); setError(''); setModal('create'); };
+  const openEdit = (s) => { setForm({ ...s, description: s.description || '' }); setError(''); setModal('edit'); };
 
   const handleSave = async () => {
     setSaving(true);
     setError('');
+    const payload = { ...form, description: form.description || '' };
     try {
-      if (modal === 'create') await createService(form);
-      else await updateService(form.id, form);
+      if (modal === 'create') await createService(payload);
+      else await updateService(form.id, payload);
       setModal(null);
       load();
     } catch (e) {

@@ -3,7 +3,7 @@ function validate(schema) {
     const errors = [];
 
     for (const [field, rules] of Object.entries(schema)) {
-      const value = req.body[field];
+      let value = req.body[field];
 
       if (rules.required && (value === undefined || value === null || value === '')) {
         errors.push(`El campo '${field}' es obligatorio`);
@@ -11,8 +11,14 @@ function validate(schema) {
       }
 
       if (value !== undefined && value !== null && value !== '') {
-        if (rules.type && typeof value !== rules.type) {
-          errors.push(`El campo '${field}' debe ser de tipo ${rules.type}`);
+        if (rules.type) {
+          if (rules.type === 'number' && typeof value === 'string' && value.trim() !== '' && !isNaN(Number(value))) {
+            req.body[field] = Number(value);
+            value = Number(value);
+          } else if (typeof value !== rules.type) {
+            errors.push(`El campo '${field}' debe ser de tipo ${rules.type}`);
+            continue;
+          }
         }
 
         if (rules.enum && !rules.enum.includes(value)) {
@@ -34,7 +40,7 @@ function validate(schema) {
     }
 
     if (errors.length > 0) {
-      const error = new Error('Datos de entrada inválidos');
+      const error = new Error(errors.join('; '));
       error.statusCode = 400;
       error.code = 'VALIDATION_ERROR';
       error.details = errors;

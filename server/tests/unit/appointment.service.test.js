@@ -130,7 +130,7 @@ describe('AppointmentService', () => {
         { id: 's1', professional_id: 'prof1', weekday: 1, start_time: '08:00', end_time: '13:00' },
       ]);
       expect(() => appointmentService.create({ patient_id: 'pat1', professional_id: 'prof1', service_id: 'serv1', start_at: '2026-08-03 14:00' }))
-        .toThrow('La cita está fuera del horario de atención del profesional');
+        .toThrow('La cita está fuera del horario');
     });
 
     it('Caso 8: debe aceptar cita con profesional distinto', () => {

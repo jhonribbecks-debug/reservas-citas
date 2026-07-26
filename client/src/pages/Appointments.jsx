@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Search, Plus, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getAppointments, createAppointment, updateAppointment, changeAppointmentStatus, deleteAppointment } from '../api/appointments';
 import { getPatients } from '../api/patients';
-import { getProfessionals } from '../api/professionals';
+import { getProfessionals, getProfessional } from '../api/professionals';
 import { getServices } from '../api/services';
 
 const STATUS_BADGE = {
@@ -25,23 +25,36 @@ export default function Appointments() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState(null);
+  const [selectedProfSchedule, setSelectedProfSchedule] = useState(null);
+  const [loadingSchedule, setLoadingSchedule] = useState(false);
 
   const [patients, setPatients] = useState([]);
   const [professionals, setProfessionals] = useState([]);
   const [services, setServices] = useState([]);
 
+  function extractList(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.items)) return data.items;
+    return [];
+  }
+
   const loadRefs = useCallback(async () => {
     const [pats, profs, svcs] = await Promise.all([
       getPatients({ limit: 200 }).catch(() => ({ items: [] })),
-      getProfessionals().catch(() => []),
-      getServices().catch(() => []),
+      getProfessionals().catch(() => ({ items: [] })),
+      getServices().catch(() => ({ items: [] })),
     ]);
-    setPatients(Array.isArray(pats) ? pats : pats.items || []);
-    setProfessionals(Array.isArray(profs) ? profs : []);
-    setServices(Array.isArray(svcs) ? svcs : []);
+    setPatients(extractList(pats));
+    setProfessionals(extractList(profs));
+    setServices(extractList(svcs));
   }, []);
 
   useEffect(() => { loadRefs(); }, [loadRefs]);
+
+  useEffect(() => {
+    if (modal) loadRefs();
+  }, [modal]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -59,6 +72,15 @@ export default function Appointments() {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!form.professional_id || !modal) { setSelectedProfSchedule(null); return; }
+    setLoadingSchedule(true);
+    getProfessional(form.professional_id)
+      .then((r) => setSelectedProfSchedule(r?.schedules || []))
+      .catch(() => setSelectedProfSchedule([]))
+      .finally(() => setLoadingSchedule(false));
+  }, [form.professional_id, modal]);
+
   const openCreate = () => {
     setForm({ ...emptyForm, start_at: new Date().toISOString().slice(0, 16) });
     setError('');
@@ -66,6 +88,7 @@ export default function Appointments() {
   };
 
   const openEdit = (a) => {
+    setSelectedAppointmentId(a.id);
     setForm({ patient_id: a.patient_id, professional_id: a.professional_id, service_id: a.service_id, start_at: a.start_at?.slice(0, 16) || '', notes: a.notes || '' });
     setError('');
     setModal('edit');
@@ -77,11 +100,9 @@ export default function Appointments() {
     try {
       const data = { ...form, start_at: form.start_at.replace('T', ' ') };
       if (modal === 'create') await createAppointment(data);
-      else {
-        const appt = appointments.find((a) => a.id === modal);
-        if (appt) await updateAppointment(appt.id, data);
-      }
+      else if (selectedAppointmentId) await updateAppointment(selectedAppointmentId, data);
       setModal(null);
+      setSelectedAppointmentId(null);
       load();
     } catch (e) {
       setError(e.message);
@@ -100,11 +121,16 @@ export default function Appointments() {
   };
 
   const service = services.find((s) => s.id === form.service_id);
-  const endAt = service && form.start_at ? (() => {
-    const d = new Date(form.start_at);
-    d.setMinutes(d.getMinutes() + service.duration_minutes);
-    return d.toISOString().slice(0, 16);
-  })() : '';
+  let endAt = '';
+  if (service && form.start_at) {
+    try {
+      const d = new Date(form.start_at);
+      if (!isNaN(d.getTime())) {
+        d.setMinutes(d.getMinutes() + service.duration_minutes);
+        endAt = d.toISOString().slice(0, 16);
+      }
+    } catch { /* ignore invalid date */ }
+  }
 
   const totalPages = Math.ceil(total / 15);
 
@@ -131,7 +157,7 @@ export default function Appointments() {
         <div>
           <select value={filters.professionalId} onChange={(e) => { setFilters({ ...filters, professionalId: e.target.value }); setPage(1); }} className="border rounded-lg p-2 text-sm">
             <option value="">Todos los profesionales</option>
-            {professionals.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>)}
+            {(professionals || []).map((p) => <option key={p?.id} value={p?.id}>{p?.first_name || ''} {p?.last_name || ''}</option>)}
           </select>
         </div>
         <div>
@@ -165,34 +191,34 @@ export default function Appointments() {
             ) : appointments.length === 0 ? (
               <tr><td colSpan={7} className="p-6 text-center text-gray-400">Sin citas registradas</td></tr>
             ) : appointments.map((a) => (
-              <tr key={a.id} className="border-t hover:bg-gray-50">
-                <td className="p-3 font-medium">{a.patient_first_name} {a.patient_last_name}</td>
-                <td className="p-3">{a.professional_first_name} {a.professional_last_name}</td>
-                <td className="p-3">{a.service_name}</td>
-                <td className="p-3">{a.start_at}</td>
-                <td className="p-3">{a.end_at}</td>
+              <tr key={a?.id} className="border-t hover:bg-gray-50">
+                <td className="p-3 font-medium">{a?.patient_first_name || ''} {a?.patient_last_name || ''}</td>
+                <td className="p-3">{a?.professional_first_name || ''} {a?.professional_last_name || ''}</td>
+                <td className="p-3">{a?.service_name || ''}</td>
+                <td className="p-3">{a?.start_at || ''}</td>
+                <td className="p-3">{a?.end_at || ''}</td>
                 <td className="p-3 text-center">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE[a.status] || ''}`}>
-                    {a.status}
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE[a?.status] || ''}`}>
+                    {a?.status || ''}
                   </span>
                 </td>
                 <td className="p-3 text-right">
                   <select
                     value=""
-                    onChange={(e) => { if (e.target.value) handleStatus(a.id, e.target.value); }}
+                    onChange={(e) => { if (e.target.value) handleStatus(a?.id, e.target.value); }}
                     className="text-xs border rounded p-1 mr-1"
                   >
                     <option value="">Estado</option>
-                    {a.status === 'programada' && <option value="confirmada">Confirmar</option>}
-                    {a.status === 'programada' && <option value="cancelada">Cancelar</option>}
-                    {a.status === 'confirmada' && <option value="completada">Completar</option>}
-                    {a.status === 'confirmada' && <option value="cancelada">Cancelar</option>}
-                    {a.status === 'confirmada' && <option value="no_asistio">No Asistió</option>}
+                    {a?.status === 'programada' && <option value="confirmada">Confirmar</option>}
+                    {a?.status === 'programada' && <option value="cancelada">Cancelar</option>}
+                    {a?.status === 'confirmada' && <option value="completada">Completar</option>}
+                    {a?.status === 'confirmada' && <option value="cancelada">Cancelar</option>}
+                    {a?.status === 'confirmada' && <option value="no_asistio">No Asistió</option>}
                   </select>
-                  {(a.status === 'programada' || a.status === 'confirmada') && (
+                  {(a?.status === 'programada' || a?.status === 'confirmada') && (
                     <button onClick={() => openEdit(a)} className="p-1 text-blue-600 hover:bg-blue-50 rounded"><X size={14} /></button>
                   )}
-                  <button onClick={() => handleDelete(a.id)} className="p-1 text-red-600 hover:bg-red-50 rounded ml-1"><X size={14} /></button>
+                  <button onClick={() => handleDelete(a?.id)} className="p-1 text-red-600 hover:bg-red-50 rounded ml-1"><X size={14} /></button>
                 </td>
               </tr>
             ))}
@@ -222,21 +248,53 @@ export default function Appointments() {
                 <label className="block text-sm font-medium mb-1">Paciente</label>
                 <select value={form.patient_id} onChange={(e) => setForm({ ...form, patient_id: e.target.value })} required className="w-full border rounded-lg p-2 text-sm">
                   <option value="">Seleccionar paciente</option>
-                  {patients.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>)}
+                  {(patients || []).map((p) => <option key={p?.id} value={p?.id}>{p?.first_name || ''} {p?.last_name || ''}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Profesional</label>
                 <select value={form.professional_id} onChange={(e) => setForm({ ...form, professional_id: e.target.value })} required className="w-full border rounded-lg p-2 text-sm">
                   <option value="">Seleccionar profesional</option>
-                  {professionals.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>)}
+                  {(professionals || []).map((p) => <option key={p?.id} value={p?.id}>{p?.first_name || ''} {p?.last_name || ''}</option>)}
                 </select>
+                {loadingSchedule ? (
+                  <p className="text-xs text-gray-400 mt-1">Cargando horario...</p>
+                ) : selectedProfSchedule && selectedProfSchedule.length > 0 ? (
+                  <div className="mt-2 border rounded-lg overflow-hidden bg-gray-50/50">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-gray-100 border-b">
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-gray-600 w-1/3">Dia</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-gray-600">Horario de Atencion</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const byDay = {};
+                          for (const s of selectedProfSchedule) {
+                            if (s && s.weekday != null) {
+                              if (!byDay[s.weekday]) byDay[s.weekday] = [];
+                              byDay[s.weekday].push(s);
+                            }
+                          }
+                          const days = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+                          return Object.keys(byDay).sort().map((w, i) => (
+                            <tr key={w} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
+                              <td className="px-2.5 py-1.5 font-medium text-gray-800">{days[parseInt(w)]}</td>
+                              <td className="px-2.5 py-1.5 text-gray-600">{byDay[w].map(s => `${s.start_time} - ${s.end_time}`).join(' / ')}</td>
+                            </tr>
+                          ));
+                        })()}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Servicio</label>
                 <select value={form.service_id} onChange={(e) => setForm({ ...form, service_id: e.target.value })} required className="w-full border rounded-lg p-2 text-sm">
                   <option value="">Seleccionar servicio</option>
-                  {services.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.duration_minutes} min, S/ {s.price?.toFixed(2)})</option>)}
+                  {(services || []).map((s) => <option key={s?.id} value={s?.id}>{s?.name || ''} ({s?.duration_minutes || '?'} min, S/ {s?.price?.toFixed(2)})</option>)}
                 </select>
               </div>
               <div>
