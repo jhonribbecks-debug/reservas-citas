@@ -189,3 +189,15 @@ demostrable inmediatamente tras la instalación.
 
 **Justificación.** Un sistema que se presenta vacío no permite evaluar el calendario ni
 el panel de indicadores.
+
+---
+
+## C-16 · Revisión de la tecnología del frontend (posterior a la especificación inicial)
+
+**Situación.** La constitución establecía en su versión inicial que el frontend se desarrollaría con JavaScript puro, sin frameworks de página única. Durante la fase final de construcción, la interfaz se implementó con React.
+
+**Decisión.** Se autoriza el uso de React y se enmienda la constitución en consecuencia (revisión R-01), en lugar de reescribir el frontend. La decisión, su análisis de opciones y su justificación quedan documentados en la sección 10 de constitution.md.
+
+**Fundamento.** En Spec-Driven Development lo que se penaliza no es que una especificación cambie, sino que el código y la especificación se contradigan sin registro. React no afecta a ningún requisito funcional ni a ninguna regla de negocio; la restricción original era una preferencia de implementación, no una necesidad del dominio. Reescribir un sistema ya funcional para satisfacerla habría vulnerado los principios KISS y YAGNI.
+
+**Trazabilidad.** Con esta clarificación y la revisión R-01, la correspondencia entre la especificación y el código construido queda restaurada de forma explícita.

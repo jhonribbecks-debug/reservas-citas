@@ -128,3 +128,21 @@ Derivadas de la experiencia del proyecto previo:
 3. Se señala siempre un archivo existente como patrón de referencia.
 4. Con SweetAlert2 se emplea `preConfirm` (nunca `preSubmit`) e `isConfirmed`
    (nunca `isConfirmButtonClicked`).
+
+---
+
+## 10. Revisión de decisiones arquitectónicas
+
+> Esta sección registra las revisiones a las reglas establecidas en las secciones anteriores. En Spec-Driven Development, una especificación puede evolucionar durante el proyecto siempre que el cambio quede documentado y trazable. Ninguna revisión elimina el texto original; lo enmienda dejando constancia de la fecha y el motivo.
+
+### R-01 · Tecnología del frontend (30 de julio de 2026)
+
+**Regla original (sección 2):** el frontend se construiría con HTML5, CSS3 y JavaScript puro (ES2023), prohibiendo los frameworks de página única React, Vue y Angular.
+
+**Revisión:** se autoriza el uso de **React** como tecnología de frontend.
+
+**Motivo:** durante la fase final de construcción, la interfaz se implementó con React. Se evaluaron tres alternativas: reescribir el frontend en JavaScript puro (elevado costo y riesgo de introducir defectos en un sistema ya funcional), enmendar esta constitución (coherente con SDD, sin riesgo funcional) o ignorar la contradicción (inaceptable por vulnerar el principio central de la metodología). Se adoptó la segunda.
+
+**Justificación técnica:** la restricción original era una preferencia de implementación heredada del primer proyecto, no una necesidad del dominio. React no vulnera ningún requisito funcional ni ninguna regla de negocio del sistema (RN-01 a RN-05). Reescribir un frontend plenamente operativo para satisfacer una restricción de estilo habría contradicho los principios KISS y YAGNI declarados en la sección 5.
+
+**Alcance:** esta revisión afecta únicamente a la capa de presentación. La arquitectura del backend, las reglas de negocio y el resto de la constitución permanecen sin cambios.
